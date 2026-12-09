@@ -29,10 +29,12 @@
 ### 正常工作
 - **独立显卡硬件加速与内屏亮度**：配合 NullMoth `3.3`（`1401`）实现 RTX 4060 直连内屏显示与亮度调节
 - **有线网络**：Realtek 千兆有线（`RealtekRTL8111.kext`）
-- **Wi-Fi 与蓝牙**：原生系统 Wi-Fi 菜单与蓝牙外设连接（`ForbiddenItlwm` `0.7.0` + `BlueToolFixup` `2.7.3` + `BTLEAdvFixup` `0.9.12` + `IntelBluetoothFirmware`）
+- **Wi-Fi 与蓝牙**：原生系统 Wi-Fi 菜单、AirDrop（`149/80 MHz` + `enable_netagent=1`）与蓝牙外设连接（`ForbiddenItlwm` `0.7.0-beta.3 + PR #151` + `BlueToolFixup` `2.7.3` + `BTLEAdvFixup` `0.9.12` + `IntelBluetoothFirmware` `2.5.1` 含 `2026-09-23` AX210 固件与 PR `#518`）
 - **触控板与键盘**：I2C 触控板多指手势与按键（`VoodooI2C` + `VoodooI2CHID` + `-vi2c-force-polling`）
 - **USB 端口**：已定制端口映射（`USBToolBox.kext` + `UTBMap.kext` + `SSDT-USB-Reset.aml` + `SSDT-USBX.aml`）
 - **电源与电池**：电量读取、充放电状态、80% 充电上限与性能模式（搭配 `AsusBridge.kext` + `ASUSControl` 控制端）
+
+> 📌 **脱离上游的本地定制详情**请查看：[CUSTOM-PATCHES.md](CUSTOM-PATCHES.md)（升级上游 kext 前务必核对，以免覆盖本地修复）。
 
 ### 存在限制 / 不支持
 - **内置声卡（Realtek ALC256）**：内置扬声器与麦克风不可用，需使用 USB 声卡或蓝牙音频设备
@@ -59,8 +61,10 @@
 
 ### 主要 Boot-Args
 ```text
-debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta revpatch=sbvmm nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0 gfxrst=4 xhcinudge=1 nvrmacpibl=1 -btlfxa2dpcheck -btleadv -itlwmwpa3
+debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta revpatch=sbvmm nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0 gfxrst=4 xhcinudge=1 nvrmacpibl=1 -btlfxa2dpcheck -btleadv -itlwmwpa3 itlwm_cc=CN -btleadvnodupfilter
 ```
+
+> 说明：`itlwm_cc=CN` 请按自己实际所在国家/地区调整；`Kernel -> Quirks -> PowerTimeoutKernelPanic` 已关闭以保证 Tahoe 下 AirDrop QUIC（`enable_netagent=1`）正常工作。
 
 ---
 
