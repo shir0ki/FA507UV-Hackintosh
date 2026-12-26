@@ -33,7 +33,7 @@ PYEOF
     rmdir "$mnt" 2>/dev/null || true
 }
 apps_only() { printf '# phxboot: Metal for the built-in test tools only\n' > $ALLOW; }
-DENY="mediaanalysisd photoanalysisd Spotlight"
+DENY="mediaanalysisd photoanalysisd Spotlight Messages DynamicBackgroundPosterExtension"
 all_apps() { { printf '# phxboot: Metal for every app%s\n' "$1"; for d in $DENY; do printf -- '-%s\n' "$d"; done
                printf '*\n'; [ -z "$2" ] || printf '%s\n' "$2"; } > $ALLOW; }
 m2_fail() {
@@ -99,8 +99,13 @@ if [ $M2 = 1 ]; then
         sleep 1
     done
     if [ ! -e "$G/gfxoff-off" ]; then
-        sysctl -w debug.phx_pm_cg=1 debug.phx_pm_gfxoff=1 >/dev/null 2>&1 || true
-        echo "gfxoff armed: cg=$(sysctl -n debug.phx_pm_cg 2>/dev/null || echo ?) gfxoff=$(sysctl -n debug.phx_pm_gfxoff 2>/dev/null || echo ?)"
+        # Keep clock gating (cg=1) on, but do not enable gfxoff while DCN zero-copy is active (prevents VMID15 faults)
+        if [ "$(sysctl -n debug.phxfb_zerocopy 2>/dev/null || echo 0)" = "1" ]; then
+            sysctl -w debug.phx_pm_cg=1 debug.phx_pm_gfxoff=0 >/dev/null 2>&1 || true
+        else
+            sysctl -w debug.phx_pm_cg=1 debug.phx_pm_gfxoff=1 >/dev/null 2>&1 || true
+        fi
+        echo "pm armed: cg=$(sysctl -n debug.phx_pm_cg 2>/dev/null || echo ?) gfxoff=$(sysctl -n debug.phx_pm_gfxoff 2>/dev/null || echo ?)"
     else
         echo "gfxoff-off present: skipping CG/GFXOFF"
     fi
