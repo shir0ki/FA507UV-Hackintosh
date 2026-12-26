@@ -254,8 +254,8 @@
 		<dict>
 			<key>PciRoot(0x0)/Pci(0x1,0x1)/Pci(0x0,0x0)</key>
 			<dict>
-				<key>acpi-wake-type</key>
-				<integer>1</integer>
+				<key>disable-gpu</key>
+				<true/>
 			</dict>
 			<key>PciRoot(0x0)/Pci(0x1,0x1)/Pci(0x0,0x1)</key>
 			<dict>
@@ -270,11 +270,6 @@
 				<data>
 				AQ==
 				</data>
-			</dict>
-			<key>PciRoot(0x0)/Pci(0x8,0x1)/Pci(0x0,0x0)</key>
-			<dict>
-				<key>disable-gpu</key>
-				<true/>
 			</dict>
 			<key>PciRoot(0x0)/Pci(0x8,0x1)/Pci(0x0,0x1)</key>
 			<dict>
@@ -306,6 +301,24 @@
 				<string></string>
 				<key>MinKernel</key>
 				<string></string>
+				<key>PlistPath</key>
+				<string>Contents/Info.plist</string>
+			</dict>
+			<dict>
+				<key>Arch</key>
+				<string>x86_64</string>
+				<key>BundlePath</key>
+				<string>NMTrust.kext</string>
+				<key>Comment</key>
+				<string>NullMoth: code signing stays on, only the driver files are let through</string>
+				<key>Enabled</key>
+				<false/>
+				<key>ExecutablePath</key>
+				<string>Contents/MacOS/NMTrust</string>
+				<key>MaxKernel</key>
+				<string>25.99.99</string>
+				<key>MinKernel</key>
+				<string>25.0.0</string>
 				<key>PlistPath</key>
 				<string>Contents/Info.plist</string>
 			</dict>
@@ -867,6 +880,42 @@
 				<key>PlistPath</key>
 				<string>Contents/Info.plist</string>
 			</dict>
+			<dict>
+				<key>Arch</key>
+				<string>Any</string>
+				<key>BundlePath</key>
+				<string>ACPCapture.kext</string>
+				<key>Comment</key>
+				<string>AMD ACP6x/ACP6.3 PDM built-in microphone capture</string>
+				<key>Enabled</key>
+				<true/>
+				<key>ExecutablePath</key>
+				<string>Contents/MacOS/ACPCapture</string>
+				<key>MaxKernel</key>
+				<string></string>
+				<key>MinKernel</key>
+				<string>24.0.0</string>
+				<key>PlistPath</key>
+				<string>Contents/Info.plist</string>
+			</dict>
+			<dict>
+				<key>Arch</key>
+				<string>Any</string>
+				<key>BundlePath</key>
+				<string>PhxBringup.kext</string>
+				<key>Comment</key>
+				<string>AMD Radeon 780M PhxBringup Build 70 (Stage 1.5)</string>
+				<key>Enabled</key>
+				<true/>
+				<key>ExecutablePath</key>
+				<string>Contents/MacOS/PhxBringup</string>
+				<key>MaxKernel</key>
+				<string></string>
+				<key>MinKernel</key>
+				<string>24.0.0</string>
+				<key>PlistPath</key>
+				<string>Contents/Info.plist</string>
+			</dict>
 		</array>
 		<key>Block</key>
 		<array>
@@ -876,7 +925,7 @@
 				<key>Comment</key>
 				<string>boot framebuffer IONDRVFramebuffer steals index 0 from NVRMFB</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>Identifier</key>
 				<string>com.apple.iokit.IONDRVSupport</string>
 				<key>MaxKernel</key>
@@ -2123,11 +2172,11 @@
 				AAAAAA==
 				</data>
 				<key>revcpu</key>
-				<integer>1</integer>
+				<integer>0</integer>
 				<key>revcpuname</key>
 				<string>AMD Ryzen 7 8845H w/ Radeon 780M Graphics</string>
 				<key>revpatch</key>
-				<string>sbvmm,cpuname</string>
+				<string>sbvmm</string>
 				<key>rtc-blacklist</key>
 				<data>
 				</data>
@@ -2149,11 +2198,13 @@
 				AAAAAAAAAAAAAAAAAAA=
 				</data>
 				<key>boot-args</key>
-				<string>debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta revpatch=sbvmm nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0 gfxrst=4 xhcinudge=1 nvrmacpibl=1 -btlfxa2dpcheck -btleadv -itlwmwpa3 itlwm_cc=CN -btleadvnodupfilter</string>
+				<string>-v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta revpatch=sbvmm -amfipassbeta amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0 phxdebug=1 xhcinudge=1 -btlfxa2dpcheck -btleadv -itlwmwpa3 itlwm_cc=CN -btleadvnodupfilter -wegoff</string>
 				<key>csr-active-config</key>
 				<data>
 				QwoAAA==
 				</data>
+				<key>phxfb-boot</key>
+				<string>1</string>
 				<key>prev-lang:kbd</key>
 				<data>
 				</data>
@@ -2227,14 +2278,14 @@
 			<key>AdviseFeatures</key>
 			<false/>
 			<key>MLB</key>
-			<string>C0200000000000000</string>
+			<string>M0000000000000001</string>
 			<key>MaxBIOSVersion</key>
 			<false/>
 			<key>ProcessorType</key>
 			<integer>3841</integer>
 			<key>ROM</key>
 			<data>
-			AAAAAAAA
+			ESIzRFVm
 			</data>
 			<key>SpoofVendor</key>
 			<true/>
@@ -2243,7 +2294,7 @@
 			<key>SystemProductName</key>
 			<string>MacBookPro16,2</string>
 			<key>SystemSerialNumber</key>
-			<string>C02XXXXXXX</string>
+			<string>W00000000001</string>
 			<key>SystemUUID</key>
 			<string>00000000-0000-0000-0000-000000000000</string>
 		</dict>
