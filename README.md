@@ -29,24 +29,32 @@
 ## ✅ 功能状态
 
 ### 正常工作
-- **AMD Radeon 780M 原生 Metal 3 桌面加速 + 144Hz 零拷贝 + 内屏背光**：
-  - 通过 `PhxBringup.kext`（Build 70）+ `/Library/Extensions/PhxAccel.kext` + `PhxNativeMetal`（`NVMTLDriver.bundle`）+ `8845H` 专用 `psp_13_0_11_toc.bin` 实现 780M 完整驱动；
-  - 开启 DCN 3.1.4 硬件零拷贝直出（`debug.phxfb_zerocopy=1`，单帧翻页 ~5 µs，满血 144Hz）与 `CG/GFXOFF` 省电；
-  - 原生 `PhxBacklight` 屏幕亮度滑块与快捷键调节；
-  - 保持华硕主板安全的 `DisableVariableWrite = True` / `WriteFlash = False`（不写主板 SPI 闪存），由 `NVRAM -> Add -> phxfb-boot=1` + `phxboot.sh` 自动防死循环回退机制接管。
-- **内置麦克风**：通过 `ACPCapture.kext`（AMD ACP 6.3 PDM）正常工作
-- **有线网络**：Realtek 千兆有线（`RealtekRTL8111.kext`）
-- **Wi-Fi 与蓝牙**：原生系统 Wi-Fi 菜单、AirDrop（`149/80 MHz` + `enable_netagent=1`）与蓝牙外设连接（`ForbiddenItlwm` + `BlueToolFixup` + `BTLEAdvFixup` + `IntelBluetoothFirmware`）
-- **触控板与键盘**：I2C 触控板多指手势与按键（`VoodooI2C` + `VoodooI2CHID` + `-vi2c-force-polling`）
-- **USB 端口**：已定制端口映射（`USBToolBox.kext` + `UTBMap.kext` + `SSDT-USB-Reset.aml` + `SSDT-USBX.aml`）
-- **电源与电池**：电量读取、充放电状态、80% 充电上限、780M SMU 遥测与智能调度（搭配 `AsusBridge.kext` + [ASUSControl](https://github.com/shir0ki/asus-control-macos)）
+- **AMD Radeon 780M 原生 Metal 3.2 桌面加速 + 144Hz 真硬件 VBL / DRR / 零拷贝 + 内屏背光**：
+  - 已从旧版 `PhxBringup` / `PhxAccel` 升级为 **`lhdswl/ninpia v1.1.1`（`d111fa9`）**（`NinpiaKMD.kext` + `NinpiaDisplay.kext` + `NinpiaS0ix.kext` + `NinpiaMTLDriver.bundle`）；
+  - 开启 DCN 3.1.4 硬件零拷贝（~11–21 µs/帧，零故障）、144Hz 真硬件 VBL 与 DRR 动态刷新率（48–144Hz）；
+  - **VCN 4.0.2 硬解 / 硬编**：H.264 / HEVC / VP9 / AV1 就绪；
+  - **已修复动态壁纸崩溃循环**：修复 `NinpiaMTLFunctionConstant` 继承自 `NSObject` 导致的 Swift/VFX 强转崩溃（详见 [`lhdswl/ninpia#18`](https://github.com/lhdswl/ninpia/issues/18)）；
+  - 保持华硕主板安全的 `DisableVariableWrite = True` / `WriteFlash = False`（不写主板 SPI 闪存）。
+- **内置扬声器（Realtek ALC256，`1022:15e3` / `1043:1c23`）**：通过 `NMXAudio 1.0.0` 最小字节补丁（对齐 `nullmoth/1401#234` 与 Linux `patch_realtek.c`，修复 `COEF 0x46` 反写与 `COEF 0x36` EAPD）正常工作；详见 [`nullmoth/nvidia-macos-driver#863`](https://github.com/nullmoth/nvidia-macos-driver/issues/863)
+- **内置麦克风**：通过 `ACPCapture.kext 0.2.0`（AMD ACP 6.3 PDM）正常工作
+- **有线网络**：Realtek 千兆有线（`RealtekRTL8111.kext 3.0.2`）
+- **Wi-Fi 与蓝牙**：原生系统 Wi-Fi 菜单、AirDrop 与蓝牙外设连接（`ForbiddenItlwm 0.8.0-alpha.2` + `BlueToolFixup 2.7.3` + `BTLEAdvFixup 0.9.15` + `IntelBluetoothFirmware 2.5.1`）
+- **键盘与 USB 端口**：`VoodooPS2Controller 2.3.8` + `USBToolBox 1.2.0` + `UTBMap.kext` + `XhciNudge 1.0.0`（`xhcinudge=1` 消除 AMD 单 MSI XHCI ~2s 延迟）
+- **电源与电池**：电量读取、80% 充电上限、780M SMU 遥测与智能调度（搭配 `AsusBridge.kext` + [ASUSControl](https://github.com/shir0ki/asus-control-macos)）；`/Users/Shared/ninpia/ctl/lpm` 已设为 `off` 避免与控制台低电量模式冲突。
 
-> 📌 **脱离上游的本地定制详情**请查看：[CUSTOM-PATCHES.md](CUSTOM-PATCHES.md)。
+> 📌 **脱离上游的本地定制、安全红线与协议声明**：
+> - [CUSTOM-PATCHES.md](CUSTOM-PATCHES.md) — 本地补丁与已上报上游 Issue 汇总
+> - [docs/SAFETY_AND_RECOVERY.md](docs/SAFETY_AND_RECOVERY.md) — 防砖红线、回滚速查与 `FA507UV` `DSDT` `_GPE` 睡眠审计
+> - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — 第三方驱动归属与许可证声明
 
-### 存在限制 / 待完善
-- **RTX 4060 双显卡自动切换**：当前处于纯 780M 稳定版，双卡共存与动态切换待后续调试
-- **内置扬声器（Realtek ALC256）**：需使用蓝牙或 USB 音频输出
-- **iMessage / FaceTime / 短信接力**：受限于无苹果原生无线与平台支持，存在兼容性限制
+### 已知限制 / 待完善
+- **I2C 触控板（`TPD2` / `ASUP1205`）**：概率性在 `VoodooI2CControllerDriver::prepareTransferI2C()` 超时 `1000 ms`；已由 `v2.9.1` 升级至 CI 构建 `f8371ef3`，并已编好含 **`#606`（`dc1d2df`）** 唤醒恢复修复的 `Release` 驱动（`shir0ki/VoodooI2C`），待重启实测后同步进 `EFI/`。
+- **Edge 159 毛玻璃模糊黑点**：默认开启 `Skia Graphite` 时出现黑点，在 `edge://flags` 中禁用 `Skia Graphite`（退回 `Ganesh` GPU 加速）即可恢复（已报 [`lhdswl/ninpia#19`](https://github.com/lhdswl/ninpia/issues/19)）。
+- **1080p 1× 非 HiDPI 字体锯齿**：可设置 `defaults -currentHost write -g AppleFontSmoothing -int 3`（或 `2`）改善。
+- **睡眠模式**：当前保持 `sleep-mode=display`（`SleepDisabled=1`）；未来启用 `shallow` 浅睡前必须将 `ec_mods` 清零并使用 `FA507UV` 真实掩码 `0x110`（详见 [docs/SAFETY_AND_RECOVERY.md](docs/SAFETY_AND_RECOVERY.md)）。
+- **RTX 4060 双显卡自动切换**：当前纯 780M 模式下 4060 已暂存禁用。
+- **CPPC**：BIOS 未向 CPUID 暴露硬件 CPPC（`CPPC_bit27=0`），属于固件限制。
+- **NMXAudio 细节**：`pcm1: Left Analog Headphones` 当前被注册为 1 声道，音量曲线为 `-64 dB..0 dB` 线性映射。
 
 ---
 
@@ -86,9 +94,13 @@
 
 ## 🙏 致谢（Credits）
 
-- [lhdswl/mechrevo-wujie14-macos-tahoe](https://github.com/lhdswl/mechrevo-wujie14-macos-tahoe) — AMD Radeon 780M (`PhxBringup` / `PhxAccel` / `PhxNativeMetal`) 驱动栈
+- [lhdswl/ninpia](https://github.com/lhdswl/ninpia) — AMD Radeon 780M (`NinpiaKMD` / `NinpiaDisplay` / `NinpiaS0ix` / `NinpiaMTLDriver`) 驱动栈
+- [nullmoth/nvidia-macos-driver](https://github.com/nullmoth/nvidia-macos-driver) & [nullmoth/1401](https://github.com/nullmoth/1401) — `NMXAudio`（及 `#234` / `#863` ALC256 扬声器补丁）
 - [Game-5040/acp6x-pdm-macos](https://github.com/Game-5040/acp6x-pdm-macos) — AMD ACP 6.3 内置麦克风驱动 (`ACPCapture.kext`)
 - [Acidanthera](https://github.com/acidanthera) — OpenCore、Lilu、VirtualSMC、BrcmPatchRAM、NVMeFix、VoodooPS2 等核心开源组件
 - [AMD OS X](https://github.com/AMD-OSX/AMD_Vanilla) — AMD Ryzen 内核补丁
 - [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) — I2C 触控板驱动
 - [OpenIntelWireless](https://github.com/OpenIntelWireless) / `ForbiddenItlwm` / `BTLEAdvFixup` — Intel 无线与蓝牙驱动生态
+- [beiqi7/METAPHYUNI-MetawiseBook-7840H-Hackintosh](https://github.com/beiqi7/METAPHYUNI-MetawiseBook-7840H-Hackintosh) — 防砖文档与浅层睡眠 `IRQ 7` 极性审计参考
+
+完整许可与归属见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

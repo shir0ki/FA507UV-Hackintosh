@@ -33,7 +33,7 @@ PYEOF
     rmdir "$mnt" 2>/dev/null || true
 }
 apps_only() { printf '# phxboot: Metal for the built-in test tools only\n' > $ALLOW; }
-DENY="mediaanalysisd photoanalysisd Spotlight Messages DynamicBackgroundPosterExtension"
+DENY="mediaanalysisd photoanalysisd Spotlight DynamicBackgroundPosterExtension"
 all_apps() { { printf '# phxboot: Metal for every app%s\n' "$1"; for d in $DENY; do printf -- '-%s\n' "$d"; done
                printf '*\n'; [ -z "$2" ] || printf '%s\n' "$2"; } > $ALLOW; }
 m2_fail() {
