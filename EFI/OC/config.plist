@@ -774,42 +774,6 @@
 			</dict>
 			<dict>
 				<key>Arch</key>
-				<string>Any</string>
-				<key>BundlePath</key>
-				<string>WhateverGreen.kext</string>
-				<key>Comment</key>
-				<string></string>
-				<key>Enabled</key>
-				<true/>
-				<key>ExecutablePath</key>
-				<string>Contents/MacOS/WhateverGreen</string>
-				<key>MaxKernel</key>
-				<string></string>
-				<key>MinKernel</key>
-				<string></string>
-				<key>PlistPath</key>
-				<string>Contents/Info.plist</string>
-			</dict>
-			<dict>
-				<key>Arch</key>
-				<string>Any</string>
-				<key>BundlePath</key>
-				<string>itlwm.kext</string>
-				<key>Comment</key>
-				<string></string>
-				<key>Enabled</key>
-				<false/>
-				<key>ExecutablePath</key>
-				<string>Contents/MacOS/itlwm</string>
-				<key>MaxKernel</key>
-				<string></string>
-				<key>MinKernel</key>
-				<string></string>
-				<key>PlistPath</key>
-				<string>Contents/Info.plist</string>
-			</dict>
-			<dict>
-				<key>Arch</key>
 				<string>x86_64</string>
 				<key>BundlePath</key>
 				<string>XhciNudge.kext</string>
@@ -832,7 +796,7 @@
 				<key>BundlePath</key>
 				<string>BTLEAdvFixup.kext</string>
 				<key>Comment</key>
-				<string>ForbiddenItlwm BTLEAdvFixup 0.9.12 Tahoe (replaces IntelBTPatcher)</string>
+				<string>ForbiddenItlwm BTLEAdvFixup 0.9.15 Tahoe (replaces IntelBTPatcher)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -850,7 +814,7 @@
 				<key>BundlePath</key>
 				<string>ForbiddenItlwm.kext</string>
 				<key>Comment</key>
-				<string>ForbiddenItlwm 0.7.0-beta.3 Tahoe (native Wi-Fi + AirDrop)</string>
+				<string>ForbiddenItlwm 0.8.0-alpha.2 Tahoe (native Wi-Fi + AirDrop)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
@@ -900,19 +864,37 @@
 			</dict>
 			<dict>
 				<key>Arch</key>
-				<string>Any</string>
+				<string>x86_64</string>
 				<key>BundlePath</key>
-				<string>PhxBringup.kext</string>
+				<string>NinpiaS0ix.kext</string>
 				<key>Comment</key>
-				<string>AMD Radeon 780M PhxBringup Build 70 (Stage 1.5)</string>
+				<string>ninpia S0i3 + CLPC + Virtual E-Core + Embedded AMD CPPC</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
-				<string>Contents/MacOS/PhxBringup</string>
+				<string>Contents/MacOS/NinpiaS0ix</string>
 				<key>MaxKernel</key>
 				<string></string>
 				<key>MinKernel</key>
-				<string>24.0.0</string>
+				<string></string>
+				<key>PlistPath</key>
+				<string>Contents/Info.plist</string>
+			</dict>
+			<dict>
+				<key>Arch</key>
+				<string>x86_64</string>
+				<key>BundlePath</key>
+				<string>NinpiaKMD.kext</string>
+				<key>Comment</key>
+				<string>ninpia AMD Phoenix KMD (GPUVM/SMU/PSP/Rings/VCN)</string>
+				<key>Enabled</key>
+				<true/>
+				<key>ExecutablePath</key>
+				<string>Contents/MacOS/NinpiaKMD</string>
+				<key>MaxKernel</key>
+				<string></string>
+				<key>MinKernel</key>
+				<string></string>
 				<key>PlistPath</key>
 				<string>Contents/Info.plist</string>
 			</dict>
@@ -2030,7 +2012,7 @@
 			<key>HibernateSkipsPicker</key>
 			<false/>
 			<key>HideAuxiliary</key>
-			<false/>
+			<true/>
 			<key>InstanceIdentifier</key>
 			<string></string>
 			<key>LauncherOption</key>
@@ -2071,7 +2053,7 @@
 			<key>SysReport</key>
 			<false/>
 			<key>Target</key>
-			<integer>67</integer>
+			<integer>3</integer>
 		</dict>
 		<key>Entries</key>
 		<array/>
@@ -2198,13 +2180,11 @@
 				AAAAAAAAAAAAAAAAAAA=
 				</data>
 				<key>boot-args</key>
-				<string>-v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta revpatch=sbvmm -amfipassbeta amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0 phxdebug=1 xhcinudge=1 -btlfxa2dpcheck -btleadv -itlwmwpa3 itlwm_cc=CN -btleadvnodupfilter -wegoff</string>
+				<string>-v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta revpatch=sbvmm -amfipassbeta amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0 xhcinudge=1 -btlfxa2dpcheck -btleadv -itlwmwpa3 itlwm_cc=CN -btleadvnodupfilter</string>
 				<key>csr-active-config</key>
 				<data>
 				QwoAAA==
 				</data>
-				<key>phxfb-boot</key>
-				<string>1</string>
 				<key>prev-lang:kbd</key>
 				<data>
 				</data>

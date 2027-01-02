@@ -20,7 +20,7 @@
 | 无线网卡 / 蓝牙 | Intel Wi-Fi 6E AX210 |
 | 有线网卡 | Realtek RTL8111/8168 |
 | 声卡 / 麦克风 | Realtek ALC256 + AMD ACP 6.3 PDM 阵列麦克风 (`ACPCapture.kext`) |
-| 触控板 | I2C HID 触控板（`VoodooI2C` + `VoodooI2CHID`） |
+| 触控板 | I2C HID 触控板（`TPD1` / `ASUP1205`，`VoodooI2C` + `VoodooI2CHID` `dc1d2df` / `#606`） |
 | 引导方式 | OpenCore + `MacBookPro16,2` SMBIOS |
 | 系统版本 | macOS Tahoe 26.7.3 (`25G342`) |
 
@@ -36,6 +36,7 @@
   - **已修复动态壁纸崩溃循环**：修复 `NinpiaMTLFunctionConstant` 继承自 `NSObject` 导致的 Swift/VFX 强转崩溃（详见 [`lhdswl/ninpia#18`](https://github.com/lhdswl/ninpia/issues/18)）；
   - 保持华硕主板安全的 `DisableVariableWrite = True` / `WriteFlash = False`（不写主板 SPI 闪存）。
 - **内置扬声器（Realtek ALC256，`1022:15e3` / `1043:1c23`）**：通过 `NMXAudio 1.0.0` 最小字节补丁（对齐 `nullmoth/1401#234` 与 Linux `patch_realtek.c`，修复 `COEF 0x46` 反写与 `COEF 0x36` EAPD）正常工作；详见 [`nullmoth/nvidia-macos-driver#863`](https://github.com/nullmoth/nvidia-macos-driver/issues/863)
+- **I2C 触控板（`TPD1` / `ASUP1205`）**：升级至含 **`VoodooI2C#606`（`dc1d2df`，`10ms×100` 丢失唤醒恢复）** 的自编 `Release` 构建（[`shir0ki/VoodooI2C`](https://github.com/shir0ki/VoodooI2C)）后实测恢复正常，`VoodooI2CHIDDevice` → `VoodooInput` → `AppleMultitouchDevice` 完整链路激活（`busy 0` 无超时）
 - **内置麦克风**：通过 `ACPCapture.kext 0.2.0`（AMD ACP 6.3 PDM）正常工作
 - **有线网络**：Realtek 千兆有线（`RealtekRTL8111.kext 3.0.2`）
 - **Wi-Fi 与蓝牙**：原生系统 Wi-Fi 菜单、AirDrop 与蓝牙外设连接（`ForbiddenItlwm 0.8.0-alpha.2` + `BlueToolFixup 2.7.3` + `BTLEAdvFixup 0.9.15` + `IntelBluetoothFirmware 2.5.1`）
@@ -48,13 +49,14 @@
 > - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — 第三方驱动归属与许可证声明
 
 ### 已知限制 / 待完善
-- **I2C 触控板（`TPD2` / `ASUP1205`）**：概率性在 `VoodooI2CControllerDriver::prepareTransferI2C()` 超时 `1000 ms`；已由 `v2.9.1` 升级至 CI 构建 `f8371ef3`，并已编好含 **`#606`（`dc1d2df`）** 唤醒恢复修复的 `Release` 驱动（`shir0ki/VoodooI2C`），待重启实测后同步进 `EFI/`。
+- **AX210 ASPM 硬编码**：`ninpiappcd` 二进制内硬编码匹配 `2:0.0(8086:2723)`（AX200）；本机 AX210 位于 `4:0.0(8086:2725)`，因此当前 `4:0.0` 为 `ASPM=0`。
 - **Edge 159 毛玻璃模糊黑点**：默认开启 `Skia Graphite` 时出现黑点，在 `edge://flags` 中禁用 `Skia Graphite`（退回 `Ganesh` GPU 加速）即可恢复（已报 [`lhdswl/ninpia#19`](https://github.com/lhdswl/ninpia/issues/19)）。
 - **1080p 1× 非 HiDPI 字体锯齿**：可设置 `defaults -currentHost write -g AppleFontSmoothing -int 3`（或 `2`）改善。
 - **睡眠模式**：当前保持 `sleep-mode=display`（`SleepDisabled=1`）；未来启用 `shallow` 浅睡前必须将 `ec_mods` 清零并使用 `FA507UV` 真实掩码 `0x110`（详见 [docs/SAFETY_AND_RECOVERY.md](docs/SAFETY_AND_RECOVERY.md)）。
 - **RTX 4060 双显卡自动切换**：当前纯 780M 模式下 4060 已暂存禁用。
 - **CPPC**：BIOS 未向 CPUID 暴露硬件 CPPC（`CPPC_bit27=0`），属于固件限制。
 - **NMXAudio 细节**：`pcm1: Left Analog Headphones` 当前被注册为 1 声道，音量曲线为 `-64 dB..0 dB` 线性映射。
+- **OpenCore 版本**：当前为 `DBG-109-2026-10-21`（待升级至 `1.0.9 RELEASE`）。
 
 ---
 
@@ -62,19 +64,19 @@
 
 ### EFI 核心组件 (`EFI/OC/`)
 - **ACPI**：`SSDT-EC.aml`、`SSDT-PLUG-ALT.aml`、`SSDT-USB-Reset.aml`、`SSDT-USBX.aml`、`SSDT-XOSI.aml`、`SSDT-ALIBFix.aml`
-- **780M 核显与音频**：`PhxBringup.kext`、`ACPCapture.kext`
-- **基础与修复**：`Lilu`、`VirtualSMC`、`RestrictEvents`、`AppleMCEReporterDisabler`、`AMFIPass`、`IntelMKLFixup`、`NVMeFix`、`XhciNudge`（`WhateverGreen` 已通过 `-wegoff` 禁用以免干扰 780M 管线）
-- **传感器与输入**：`SMCBatteryManager`、`SMCLightSensor`、`BrightnessKeys`、`VoodooI2C`、`VoodooI2CHID`、`VoodooPS2Controller`
+- **780M 核显与音频**：`NinpiaS0ix.kext`、`NinpiaKMD.kext`、`ACPCapture.kext`（已移除旧版 `PhxBringup.kext`、`WhateverGreen.kext` 与 `itlwm.kext`）
+- **基础与修复**：`Lilu`、`VirtualSMC`、`RestrictEvents`、`AppleMCEReporterDisabler`、`AMFIPass`、`IntelMKLFixup`、`NVMeFix`、`XhciNudge`
+- **传感器与输入**：`SMCBatteryManager`、`SMCLightSensor`、`BrightnessKeys`、`VoodooI2C`（`dc1d2df` / `#606`）、`VoodooI2CHID`（`dc1d2df`）、`VoodooPS2Controller`
 - **网络与蓝牙**：`RealtekRTL8111`、`ForbiddenItlwm`、`BTLEAdvFixup`、`BlueToolFixup`、`IntelBluetoothFirmware`
 - **USB 映射**：`USBToolBox`、`UTBMap`
 
-### 780M 运行时脚本 (`780M-Runtime/`)
-- `bringup5_fa507uv.sh`：适配 Ryzen 7 8845H（Hawk Point `psp_13_0_11_toc.bin` + `gc_11_0_1` / `sdma_6_0_1`）的 GPU 固件初始化脚本
-- `phxboot_fa507uv_pure780m.sh`：开机守护脚本（自动开启 `debug.phxfb_zerocopy=1` + `CG/GFXOFF` 省电，并在异常时自动从 EFI 撤回 `phxfb-boot` 防死循环）
+### 780M 运行时脚本 (`780M-Runtime/`, 旧版归档参考)
+- `bringup5_fa507uv.sh`：旧版 `PhxBringup` 8845H GPU 固件初始化脚本（已由 `ninpia v1.1.1` 替代，仅作归档参考）
+- `phxboot_fa507uv_pure780m.sh`：旧版 `PhxBringup` 开机守护脚本（已由 `ninpiaboot` 替代，仅作归档参考）
 
 ### 当前 Boot-Args
 ```text
--v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta revpatch=sbvmm -amfipassbeta amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0 phxdebug=1 xhcinudge=1 -btlfxa2dpcheck -btleadv -itlwmwpa3 itlwm_cc=CN -btleadvnodupfilter -wegoff
+-v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta revpatch=sbvmm -amfipassbeta amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0 xhcinudge=1 -btlfxa2dpcheck -btleadv -itlwmwpa3 itlwm_cc=CN -btleadvnodupfilter
 ```
 
 ---
@@ -82,7 +84,7 @@
 ## 🛠 配套设置提醒
 
 1. **780M 系统盘组件**  
-   除本仓库 EFI 外，系统内需配合安装 `PhxAccel.kext`（3 字节只读 NVRAM 补丁版）、`PhxNativeMetal`（`/Library/GPUBundles/NVMTLDriver.bundle`）以及 `/Users/Shared/gpu/phx-native-windowserver` 开关文件与 8845H 固件包。
+   除本仓库 EFI 外，系统内需配合安装 `lhdswl/ninpia v1.1.1` 对应的 `NinpiaDisplay.kext`、`NinpiaMTLDriver.bundle`（含 `#18` 热修复）、`NinpiaVADriver` / `AV1` 视频插件及 `/Users/Shared/ninpia/` 运行时守护组件。
 2. **双系统时间差 8 小时（Windows + macOS）**  
    ```bat
    reg add "HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f
